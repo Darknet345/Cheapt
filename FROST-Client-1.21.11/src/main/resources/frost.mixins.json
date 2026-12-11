@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.frost.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyboardHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "frost.refmap.json"
+}

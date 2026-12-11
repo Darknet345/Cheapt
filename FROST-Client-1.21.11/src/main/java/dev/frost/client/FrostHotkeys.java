@@ -16,7 +16,7 @@ import java.util.function.Predicate;
  *
  * Number keys move the requested item into the corresponding hotbar slot (if
  * it is in the main inventory) and select it. Q/C share the mace action.
- * F toggles Elytra/chestplate. F3+F4 drops one item from the selected stack.
+ * F performs an Elytra Swap. F3+F4 drops one item from the selected stack.
  */
 public final class FrostHotkeys {
     private static final int[] KEYS = {
@@ -86,7 +86,7 @@ public final class FrostHotkeys {
         }
 
         if (inventoryIndex != targetHotbarSlot) {
-            int menuSlot = inventoryIndex < 9 ? 36 + inventoryIndex : inventoryIndex;
+            int menuSlot = inventoryIndex < 9 ? 37 + inventoryIndex : inventoryIndex + 1;
             client.gameMode.handleInventoryMouseClick(
                     player.containerMenu.containerId,
                     menuSlot,
@@ -140,7 +140,7 @@ public final class FrostHotkeys {
             return;
         }
 
-        int sourceSlot = inventoryIndex < 9 ? 36 + inventoryIndex : inventoryIndex;
+        int sourceSlot = inventoryIndex < 9 ? 37 + inventoryIndex : inventoryIndex + 1;
         int menuId = player.containerMenu.containerId;
         // Player inventory menu: chest armor is slot 6. Three pickup clicks
         // exchange the equipped chest item with the selected inventory item.

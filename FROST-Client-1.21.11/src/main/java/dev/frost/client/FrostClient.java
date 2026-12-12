@@ -15,10 +15,11 @@ public final class FrostClient implements ClientModInitializer {
     public void onInitializeClient() {
         FrostModules.init();
         FrostHud.register();
+        // Right Ctrl opens the bind/module configuration screen.
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frost.clickgui",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_RIGHT_CONTROL,
                 KeyMapping.Category.MISC
         ));
 

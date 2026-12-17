@@ -78,6 +78,7 @@ public final class FrostHud {
                         FrostRenderer.panel(graphics, sw - w - 14, 39, w, 22);
                         FrostRenderer.text(graphics, info, sw - w - 6, 46, FrostRenderer.MUTED);
                     }
+                    FrostVisuals.render(graphics, sw, sh);
                     graphics.pose().popPose();
                 });
     }

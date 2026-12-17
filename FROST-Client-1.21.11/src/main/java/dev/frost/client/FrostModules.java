@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /** Central registry and tick logic for FROST modules. */
 public final class FrostModules {
@@ -23,6 +25,8 @@ public final class FrostModules {
     public static final Module ARMOR_HUD = add("Armor HUD", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module TARGET_HUD = add("Target HUD", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module NO_BOBBING = add("No Bobbing", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
+    public static final Module KEYSTROKES = add("Keystrokes", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
+    public static final Module PLAYER_GLOW = add("Player Glow", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
 
     public static final Module WATERMARK = add("Watermark", "HUD", true, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module ACTIVE_LIST = add("Active List", "HUD", true, GLFW.GLFW_KEY_UNKNOWN);
@@ -42,6 +46,7 @@ public final class FrostModules {
     private static boolean fullbrightWasActive;
     private static boolean noBobbingWasActive;
     private static boolean previousBobView = true;
+    private static final Map<Player, Boolean> GLOW_STATES = new IdentityHashMap<>();
     private static double previousGamma = 0.5;
     private static int jumpCooldown;
     private static final double KILL_AURA_RANGE = 3.2D;
@@ -96,6 +101,17 @@ public final class FrostModules {
             restoreBobView(client);
         }
 
+        if (PLAYER_GLOW.enabled() && client.level != null) {
+            for (Player other : client.level.getEntitiesOfClass(Player.class,
+                    client.player.getBoundingBox().inflate(64.0),
+                    candidate -> candidate != client.player && candidate.isAlive())) {
+                GLOW_STATES.putIfAbsent(other, other.hasGlowingTag());
+                other.setGlowingTag(true);
+            }
+        } else {
+            restorePlayerGlow();
+        }
+
         // Kill Aura: nearest visible player only; attacks respect the vanilla attack cooldown.
         // It is disabled by default and does not target mobs, armor stands, or spectators.
         if (KILL_AURA.enabled() && client.screen == null && client.level != null && client.gameMode != null) {
@@ -143,6 +159,13 @@ public final class FrostModules {
         } else {
             restoreGamma(client);
         }
+    }
+
+    private static void restorePlayerGlow() {
+        for (Map.Entry<Player, Boolean> entry : GLOW_STATES.entrySet()) {
+            entry.getKey().setGlowingTag(entry.getValue());
+        }
+        GLOW_STATES.clear();
     }
 
     private static void restoreBobView(Minecraft client) {

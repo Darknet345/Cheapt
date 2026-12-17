@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Comparator;
+import org.lwjgl.glfw.GLFW;
 
 /** Lightweight client-side visual overlays. These never modify server state. */
 public final class FrostVisuals {
@@ -34,6 +35,17 @@ public final class FrostVisuals {
             g.renderItem(mc.player.getItemBySlot(EquipmentSlot.CHEST), x + 24, y);
             g.renderItem(mc.player.getItemBySlot(EquipmentSlot.LEGS), x + 48, y);
             g.renderItem(mc.player.getItemBySlot(EquipmentSlot.FEET), x + 72, y);
+        }
+
+        if (FrostModules.KEYSTROKES.enabled()) {
+            int x = screenWidth - 94;
+            int y = screenHeight - 92;
+            FrostRenderer.panel(g, x - 5, y - 5, 84, 82);
+            keyTile(g, "W", x + 24, y, FrostModules.isKeyDown(GLFW.GLFW_KEY_W));
+            keyTile(g, "A", x, y + 24, FrostModules.isKeyDown(GLFW.GLFW_KEY_A));
+            keyTile(g, "S", x + 24, y + 24, FrostModules.isKeyDown(GLFW.GLFW_KEY_S));
+            keyTile(g, "D", x + 48, y + 24, FrostModules.isKeyDown(GLFW.GLFW_KEY_D));
+            keyTile(g, "SPACE", x, y + 48, FrostModules.isKeyDown(GLFW.GLFW_KEY_SPACE), 72);
         }
 
         if (FrostModules.TARGET_HUD.enabled()) {

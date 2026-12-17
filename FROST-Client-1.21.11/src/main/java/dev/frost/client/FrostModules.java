@@ -84,7 +84,16 @@ public final class FrostModules {
 
         if (client.player == null) {
             restoreGamma(client);
+            restoreBobView(client);
             return;
+        }
+
+        if (NO_BOBBING.enabled()) {
+            if (!noBobbingWasActive) previousBobView = client.options.bobView().get();
+            client.options.bobView().set(false);
+            noBobbingWasActive = true;
+        } else {
+            restoreBobView(client);
         }
 
         // Kill Aura: nearest visible player only; attacks respect the vanilla attack cooldown.

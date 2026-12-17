@@ -67,7 +67,7 @@ public final class FrostClickGui extends Screen {
         FrostRenderer.text(g, searchLabel, panelX + 23, searchY + 8,
                 search.isEmpty() ? FrostRenderer.MUTED : FrostRenderer.TEXT);
 
-        int rowY = panelY + 112;
+        int rowY = searchY + 33;
         int rowH = 29;
         int maxRows = Math.max(1, (panelY + panelH - 55 - rowY) / rowH);
         if (selectedCategory.equals("HOTKEYS")) {
@@ -213,10 +213,10 @@ public final class FrostClickGui extends Screen {
             }
             searchFocused = false;
 
-            int rowY = panelY + 112;
+            int rowY = searchY + 33;
             int rowH = 29;
             if (selectedCategory.equals("HOTKEYS")) {
-                int maxRows = Math.max(1, (panelH - 158) / rowH);
+                int maxRows = Math.max(1, (panelY + panelH - 55 - rowY) / rowH);
                 int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
                 for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
                     int rowTop = rowY + (i - start) * rowH;

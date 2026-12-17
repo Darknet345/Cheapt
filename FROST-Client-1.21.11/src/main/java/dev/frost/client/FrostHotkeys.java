@@ -39,6 +39,11 @@ public final class FrostHotkeys {
 
     public static void setBinding(int action, int key) {
         if (action < 0 || action >= BINDINGS.length) return;
+        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_RIGHT_CONTROL
+                || key == GLFW.GLFW_KEY_F3 || key == GLFW.GLFW_KEY_F4) return;
+        for (int i = 0; i < BINDINGS.length; i++) {
+            if (i != action && BINDINGS[i] == key) BINDINGS[i] = GLFW.GLFW_KEY_UNKNOWN;
+        }
         BINDINGS[action] = key;
         DOWN_KEYS.remove(key);
         WAS_DOWN.clear();
@@ -80,7 +85,7 @@ public final class FrostHotkeys {
         else DOWN_KEYS.add(key);
     }
 
-    public static boolean isDown(int key) { return DOWN_KEYS.contains(key); }
+    public static boolean isDown(int key) { return DOWN_KEYS.contains(key); }\n\n    public static boolean isBound(int key) {\n        for (int bound : BINDINGS) if (bound == key) return true;\n        return false;\n    }
 
     public static boolean shouldCancelVanillaKey(int key) {
         if (key == GLFW.GLFW_KEY_F3 || key == GLFW.GLFW_KEY_F4) return false;

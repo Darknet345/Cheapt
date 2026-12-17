@@ -3,7 +3,7 @@
   "id": "frost",
   "version": "${version}",
   "name": "FROST Client",
-  "description": "A winter-themed client HUD and ClickGUI for Minecraft 1.21.11.",
+  "description": "A visual-focused client with configurable HUD, visual modules and PvP utilities for Minecraft 1.21.11.",
   "authors": ["FROST"],
   "environment": "client",
   "mixins": ["frost.mixins.json"],

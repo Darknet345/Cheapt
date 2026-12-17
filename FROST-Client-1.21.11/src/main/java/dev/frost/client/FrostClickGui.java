@@ -47,15 +47,20 @@ public final class FrostClickGui extends Screen {
 
         int tx = panelX + 14;
         int ty = panelY + 48;
+        int tabRows = panelW < 480 ? 2 : 1;
         for (String category : FrostModules.CATEGORIES) {
             int tw = Math.max(38, font.width(categoryLabel(category)) + 12);
+            if (tx + tw > panelX + panelW - 14) {
+                tx = panelX + 14;
+                ty += 25;
+            }
             boolean active = selectedCategory.equals(category);
             g.fill(tx, ty, tx + tw, ty + 23, active ? 0xFF29465D : FrostRenderer.PANEL_DARK);
             FrostRenderer.text(g, categoryLabel(category), tx + 6, ty + 8, active ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
             tx += tw + 4;
         }
 
-        int searchY = panelY + 79;
+        int searchY = panelY + (tabRows == 2 ? 104 : 79);
         g.fill(panelX + 14, searchY, panelX + panelW - 14, searchY + 24,
                 searchFocused ? 0xFF20384B : FrostRenderer.PANEL_DARK);
         String searchLabel = search.isEmpty() ? "Search modules..." : "Search: " + search;
@@ -64,7 +69,7 @@ public final class FrostClickGui extends Screen {
 
         int rowY = panelY + 112;
         int rowH = 29;
-        int maxRows = Math.max(1, (panelH - 158) / rowH);
+        int maxRows = Math.max(1, (panelY + panelH - 55 - rowY) / rowH);
         if (selectedCategory.equals("HOTKEYS")) {
             int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
             for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
@@ -184,8 +189,13 @@ public final class FrostClickGui extends Screen {
         if (button == 0 || button == 1) {
             int tx = panelX + 14;
             int ty = panelY + 48;
+            int tabRows = panelW < 480 ? 2 : 1;
             for (String category : FrostModules.CATEGORIES) {
                 int tw = Math.max(38, font.width(categoryLabel(category)) + 12);
+                if (tx + tw > panelX + panelW - 14) {
+                    tx = panelX + 14;
+                    ty += 25;
+                }
                 if (x >= tx && x <= tx + tw && y >= ty && y <= ty + 23) {
                     selectedCategory = category;
                     scroll = 0;
@@ -195,7 +205,7 @@ public final class FrostClickGui extends Screen {
                 tx += tw + 4;
             }
 
-            int searchY = panelY + 79;
+            int searchY = panelY + (tabRows == 2 ? 104 : 79);
             if (x >= panelX + 14 && x <= panelX + panelW - 14
                     && y >= searchY && y <= searchY + 24) {
                 searchFocused = true;

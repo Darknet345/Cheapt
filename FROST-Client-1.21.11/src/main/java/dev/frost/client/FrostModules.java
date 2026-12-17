@@ -39,7 +39,9 @@ public final class FrostModules {
     public static final Module AUTO_RESPAWN = add("Auto Respawn", "PLAYER", false, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module CLIENT_INFO = add("Client Info", "MISC", false, GLFW.GLFW_KEY_UNKNOWN);
 
-    private static boolean fullbrightWasActive;\n    private static boolean noBobbingWasActive;\n    private static boolean previousBobView = true;
+    private static boolean fullbrightWasActive;
+    private static boolean noBobbingWasActive;
+    private static boolean previousBobView = true;
     private static double previousGamma = 0.5;
     private static int jumpCooldown;
     private static final double KILL_AURA_RANGE = 3.2D;

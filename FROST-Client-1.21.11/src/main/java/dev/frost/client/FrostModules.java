@@ -13,11 +13,16 @@ import java.util.Set;
 
 /** Central registry and tick logic for FROST modules. */
 public final class FrostModules {
-    public static final String[] CATEGORIES = {"COMBAT", "HUD", "MOVEMENT", "PLAYER", "RENDER", "MISC", "HOTKEYS"};
+    public static final String[] CATEGORIES = {"VISUALS", "HUD", "PLAYER", "MOVEMENT", "RENDER", "MISC", "COMBAT", "HOTKEYS"};
     private static final List<Module> ALL = new ArrayList<>();
     private static final Set<Integer> DOWN_KEYS = new HashSet<>();
 
     public static final Module KILL_AURA = add("Kill Aura", "COMBAT", false, GLFW.GLFW_KEY_UNKNOWN);
+
+    public static final Module CUSTOM_CROSSHAIR = add("Custom Crosshair", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
+    public static final Module ARMOR_HUD = add("Armor HUD", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
+    public static final Module TARGET_HUD = add("Target HUD", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
+    public static final Module NO_BOBBING = add("No Bobbing", "VISUALS", false, GLFW.GLFW_KEY_UNKNOWN);
 
     public static final Module WATERMARK = add("Watermark", "HUD", true, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module ACTIVE_LIST = add("Active List", "HUD", true, GLFW.GLFW_KEY_UNKNOWN);
@@ -34,7 +39,7 @@ public final class FrostModules {
     public static final Module AUTO_RESPAWN = add("Auto Respawn", "PLAYER", false, GLFW.GLFW_KEY_UNKNOWN);
     public static final Module CLIENT_INFO = add("Client Info", "MISC", false, GLFW.GLFW_KEY_UNKNOWN);
 
-    private static boolean fullbrightWasActive;
+    private static boolean fullbrightWasActive;\n    private static boolean noBobbingWasActive;\n    private static boolean previousBobView = true;
     private static double previousGamma = 0.5;
     private static int jumpCooldown;
     private static final double KILL_AURA_RANGE = 3.2D;
@@ -126,6 +131,13 @@ public final class FrostModules {
             fullbrightWasActive = true;
         } else {
             restoreGamma(client);
+        }
+    }
+
+    private static void restoreBobView(Minecraft client) {
+        if (noBobbingWasActive) {
+            client.options.bobView().set(previousBobView);
+            noBobbingWasActive = false;
         }
     }
 

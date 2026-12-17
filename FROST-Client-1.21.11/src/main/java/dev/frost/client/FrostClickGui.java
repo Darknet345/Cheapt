@@ -61,28 +61,38 @@ public final class FrostClickGui extends Screen {
         FrostRenderer.text(g, searchLabel, panelX + 23, searchY + 8,
                 search.isEmpty() ? FrostRenderer.MUTED : FrostRenderer.TEXT);
 
-        List<FrostModules.Module> visible = visibleModules();
         int rowY = panelY + 112;
         int rowH = 29;
         int maxRows = Math.max(1, (panelH - 158) / rowH);
-        int start = Math.min(scroll, Math.max(0, visible.size() - maxRows));
-        if (visible.isEmpty()) {
-            FrostRenderer.text(g, "No modules found", panelX + 24, rowY + 8, FrostRenderer.MUTED);
-        }
-        for (int i = start; i < Math.min(visible.size(), start + maxRows); i++) {
-            FrostModules.Module module = visible.get(i);
-            boolean hover = mouseX >= panelX + 14 && mouseX <= panelX + panelW - 14
-                    && mouseY >= rowY && mouseY <= rowY + 24;
-            g.fill(panelX + 14, rowY, panelX + panelW - 14, rowY + 24,
-                    hover ? 0xCC26384B : FrostRenderer.PANEL_DARK);
-            FrostRenderer.text(g, module.name(), panelX + 24, rowY + 8, FrostRenderer.TEXT);
-            String bind = module == bindingModule ? "PRESS KEY..." : keyName(module.keyCode());
-            FrostRenderer.text(g, bind, panelX + panelW - 132, rowY + 8,
-                    module == bindingModule ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
-            FrostRenderer.text(g, module.enabled() ? "ON" : "OFF", panelX + panelW - 48, rowY + 8,
-                    module.enabled() ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
-            rowY += rowH;
-        }
+        if (selectedCategory.equals("HOTKEYS")) {
+            int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
+            for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
+                int y = rowY + (i - start) * rowH;
+                g.fill(panelX + 14, y, panelX + panelW - 14, y + 24, 0xCC182635);
+                FrostRenderer.text(g, FrostHotkeys.ACTION_LABELS[i], panelX + 24, y + 8, FrostRenderer.TEXT);
+                String key = i == bindingHotkeyIndex ? "PRESS KEY..." : FrostHotkeys.keyName(FrostHotkeys.binding(i));
+                FrostRenderer.text(g, key, panelX + panelW - 112, y + 8, FrostRenderer.ACCENT);
+            }
+        } else {
+            List<FrostModules.Module> visible = visibleModules();
+            int start = Math.min(scroll, Math.max(0, visible.size() - maxRows));
+            if (visible.isEmpty()) {
+                FrostRenderer.text(g, "No modules found", panelX + 24, rowY + 8, FrostRenderer.MUTED);
+            }
+            for (int i = start; i < Math.min(visible.size(), start + maxRows); i++) {
+                FrostModules.Module module = visible.get(i);
+                boolean hover = mouseX >= panelX + 14 && mouseX <= panelX + panelW - 14
+                        && mouseY >= rowY && mouseY <= rowY + 24;
+                g.fill(panelX + 14, rowY, panelX + panelW - 14, rowY + 24,
+                        hover ? 0xCC26384B : FrostRenderer.PANEL_DARK);
+                FrostRenderer.text(g, module.name(), panelX + 24, rowY + 8, FrostRenderer.TEXT);
+                String bind = module == bindingModule ? "PRESS KEY..." : keyName(module.keyCode());
+                FrostRenderer.text(g, bind, panelX + panelW - 132, rowY + 8,
+                        module == bindingModule ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
+                FrostRenderer.text(g, module.enabled() ? "ON" : "OFF", panelX + panelW - 48, rowY + 8,
+                        module.enabled() ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
+                rowY += rowH;
+            }
         }
 
         int footerY = panelY + panelH - 31;
@@ -199,6 +209,7 @@ public final class FrostClickGui extends Screen {
                 }
             }
             int maxRows = Math.max(1, (panelH - 158) / rowH);
+            if (!selectedCategory.equals("HOTKEYS")) {
             List<FrostModules.Module> list = visibleModules();
             int start = Math.min(scroll, Math.max(0, list.size() - maxRows));
             for (int i = start; i < Math.min(list.size(), start + maxRows); i++) {
@@ -214,6 +225,7 @@ public final class FrostClickGui extends Screen {
                     return true;
                 }
                 rowY += rowH;
+            }
             }
 
             int footerY = panelY + panelH - 31;

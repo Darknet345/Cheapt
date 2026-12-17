@@ -47,10 +47,10 @@ public final class FrostClickGui extends Screen {
         int tx = panelX + 14;
         int ty = panelY + 48;
         for (String category : FrostModules.CATEGORIES) {
-            int tw = Math.max(48, font.width(category) + 16);
+            int tw = Math.max(38, font.width(categoryLabel(category)) + 12);
             boolean active = selectedCategory.equals(category);
             g.fill(tx, ty, tx + tw, ty + 23, active ? 0xFF29465D : FrostRenderer.PANEL_DARK);
-            FrostRenderer.text(g, category, tx + 8, ty + 8, active ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
+            FrostRenderer.text(g, categoryLabel(category), tx + 6, ty + 8, active ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
             tx += tw + 4;
         }
 
@@ -105,6 +105,15 @@ public final class FrostClickGui extends Screen {
                     panelX + 16, panelY + panelH - 49, FrostRenderer.ACCENT);
         }
         super.render(g, mouseX, mouseY, delta);
+    }
+
+    private static String categoryLabel(String category) {
+        return switch (category) {
+            case "VISUALS" -> "VIS";
+            case "MOVEMENT" -> "MOVE";
+            case "HOTKEYS" -> "KEYS";
+            default -> category;
+        };
     }
 
     private List<FrostModules.Module> visibleModules() {

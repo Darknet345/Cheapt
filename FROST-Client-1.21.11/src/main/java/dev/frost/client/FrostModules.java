@@ -94,6 +94,7 @@ public final class FrostModules {
         if (client.player == null) {
             restoreGamma(client);
             restoreBobView(client);
+            restorePlayerGlow();
             return;
         }
 

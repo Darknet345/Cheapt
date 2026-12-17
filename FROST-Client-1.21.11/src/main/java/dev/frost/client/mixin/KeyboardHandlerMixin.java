@@ -19,8 +19,8 @@ public abstract class KeyboardHandlerMixin {
         FrostHotkeys.onKeyEvent(key, action);
         FrostModules.onKeyEvent(key, action);
         if (client.player == null || client.screen != null || action == GLFW.GLFW_RELEASE) return;
-        // Q is FROST mace selection; F is the Elytra Swap shortcut.
-        if (key == GLFW.GLFW_KEY_Q || key == GLFW.GLFW_KEY_F) {
+        // Suppress vanilla drop/offhand actions only while those keys are assigned to FROST.
+        if ((key == GLFW.GLFW_KEY_Q || key == GLFW.GLFW_KEY_F) && FrostHotkeys.isBound(key)) {
             ci.cancel();
             return;
         }

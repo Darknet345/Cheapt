@@ -67,6 +67,10 @@ public final class FrostModules {
         return List.copyOf(ALL);
     }
 
+    public static boolean isKeyDown(int key) {
+        return DOWN_KEYS.contains(key);
+    }
+
     /** Event-driven key state; works with Pojav's emulated/touch keyboard events. */
     public static void onKeyEvent(int key, int action) {
         if (action == GLFW.GLFW_RELEASE) DOWN_KEYS.remove(key);

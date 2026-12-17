@@ -200,8 +200,8 @@ public final class FrostClickGui extends Screen {
                 int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
                 for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
                     int y = rowY + (i - start) * rowH;
-                    if (x >= panelX + 14 && x <= panelX + panelW - 14 && y <= y + 24
-                            && y >= panelY + 112 && y <= panelY + panelH - 55) {
+                    if (x >= panelX + 14 && x <= panelX + panelW - 14
+                            && mouseY >= y && mouseY <= y + 24) {
                         bindingHotkeyIndex = i;
                         waitingForBind = true;
                         return true;

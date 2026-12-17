@@ -2,7 +2,7 @@ package dev.frost.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityAnchorArgument;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
 

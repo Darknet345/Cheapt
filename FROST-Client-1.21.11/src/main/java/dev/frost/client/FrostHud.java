@@ -1,7 +1,7 @@
 package dev.frost.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -15,7 +15,7 @@ public final class FrostHud {
     public static void setScale(float value) { scale = Math.max(0.65f, Math.min(1.6f, value)); }
 
     public static void register() {
-        HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(FrostClient.MOD_ID, "frost_hud"),
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(FrostClient.MOD_ID, "frost_hud"),
                 (graphics, deltaTracker) -> {
                     var mc = net.minecraft.client.Minecraft.getInstance();
                     if (mc.player == null || mc.options.hideGui) return;

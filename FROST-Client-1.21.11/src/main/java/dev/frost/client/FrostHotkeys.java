@@ -111,8 +111,12 @@ public final class FrostHotkeys {
         for (int i = 0; i < BINDINGS.length; i++) {
             int key = BINDINGS[i];
             if (key == GLFW.GLFW_KEY_UNKNOWN) continue;
-            boolean down = DOWN_KEYS.contains(key);
-            boolean wasDown = WAS_DOWN.contains(key);
+            boolean down = i == 8
+                    ? DOWN_KEYS.contains(GLFW.GLFW_KEY_LEFT_ALT) || DOWN_KEYS.contains(GLFW.GLFW_KEY_RIGHT_ALT)
+                    : DOWN_KEYS.contains(key);
+            boolean wasDown = i == 8
+                    ? WAS_DOWN.contains(GLFW.GLFW_KEY_LEFT_ALT) || WAS_DOWN.contains(GLFW.GLFW_KEY_RIGHT_ALT)
+                    : WAS_DOWN.contains(key);
             if (down && !wasDown) runAction(client, i);
         }
 

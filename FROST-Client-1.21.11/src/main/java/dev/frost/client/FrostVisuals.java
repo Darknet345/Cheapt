@@ -64,4 +64,14 @@ public final class FrostVisuals {
             }
         }
     }
+    private static void keyTile(GuiGraphics g, String label, int x, int y, boolean pressed) {
+        keyTile(g, label, x, y, pressed, 22);
+    }
+
+    private static void keyTile(GuiGraphics g, String label, int x, int y, boolean pressed, int width) {
+        g.fill(x, y, x + width, y + 20, pressed ? 0xFF315D78 : 0xDD172331);
+        int textWidth = Minecraft.getInstance().font.width(label);
+        FrostRenderer.text(g, label, x + (width - textWidth) / 2, y + 6,
+                pressed ? FrostRenderer.TEXT : FrostRenderer.MUTED);
+    }
 }

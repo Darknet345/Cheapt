@@ -13,7 +13,7 @@ import java.util.Set;
 
 /** Central registry and tick logic for FROST modules. */
 public final class FrostModules {
-    public static final String[] CATEGORIES = {"COMBAT", "HUD", "MOVEMENT", "PLAYER", "RENDER", "MISC"};
+    public static final String[] CATEGORIES = {"COMBAT", "HUD", "MOVEMENT", "PLAYER", "RENDER", "MISC", "HOTKEYS"};
     private static final List<Module> ALL = new ArrayList<>();
     private static final Set<Integer> DOWN_KEYS = new HashSet<>();
 

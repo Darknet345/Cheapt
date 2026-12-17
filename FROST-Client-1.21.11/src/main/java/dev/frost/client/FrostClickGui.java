@@ -16,7 +16,7 @@ public final class FrostClickGui extends Screen {
     private boolean dragging, positioned, waitingForBind, searchFocused;
     private String selectedCategory = "HUD";
     private String search = "";
-    private FrostModules.Module bindingModule;
+    private FrostModules.Module bindingModule;\n    private int bindingHotkeyIndex = -1;
 
     public FrostClickGui() {
         super(Component.literal("FROST ClickGUI"));
@@ -82,6 +82,7 @@ public final class FrostClickGui extends Screen {
             FrostRenderer.text(g, module.enabled() ? "ON" : "OFF", panelX + panelW - 48, rowY + 8,
                     module.enabled() ? FrostRenderer.ACCENT : FrostRenderer.MUTED);
             rowY += rowH;
+        }
         }
 
         int footerY = panelY + panelH - 31;
@@ -184,6 +185,19 @@ public final class FrostClickGui extends Screen {
 
             int rowY = panelY + 112;
             int rowH = 29;
+            if (selectedCategory.equals("HOTKEYS")) {
+                int maxRows = Math.max(1, (panelH - 158) / rowH);
+                int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
+                for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
+                    int y = rowY + (i - start) * rowH;
+                    if (x >= panelX + 14 && x <= panelX + panelW - 14 && y <= y + 24
+                            && y >= panelY + 112 && y <= panelY + panelH - 55) {
+                        bindingHotkeyIndex = i;
+                        waitingForBind = true;
+                        return true;
+                    }
+                }
+            }
             int maxRows = Math.max(1, (panelH - 158) / rowH);
             List<FrostModules.Module> list = visibleModules();
             int start = Math.min(scroll, Math.max(0, list.size() - maxRows));
@@ -239,10 +253,14 @@ public final class FrostClickGui extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        if (waitingForBind && bindingModule != null) {
-            if (key != GLFW.GLFW_KEY_ESCAPE) bindingModule.setKeyCode(key);
+        if (waitingForBind) {
+            if (key != GLFW.GLFW_KEY_ESCAPE) {
+                if (bindingHotkeyIndex >= 0) FrostHotkeys.setBinding(bindingHotkeyIndex, key);
+                else if (bindingModule != null) bindingModule.setKeyCode(key);
+            }
             waitingForBind = false;
             bindingModule = null;
+            bindingHotkeyIndex = -1;
             return true;
         }
         if (searchFocused && key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
@@ -250,7 +268,7 @@ public final class FrostClickGui extends Screen {
             scroll = 0;
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_RIGHT_CONTROL) {
             onClose();
             return true;
         }

@@ -9,71 +9,124 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
 
-/**
- * FROST PvP inventory shortcuts.
- *
- * Number keys move the requested item into the corresponding hotbar slot (if
- * it is in the main inventory) and select it. Q/C share the mace action.
- * F performs an Elytra Swap. F3+F4 drops one item from the selected stack.
- */
+/** Configurable FROST PvP inventory shortcuts. */
 public final class FrostHotkeys {
-    private static final int[] KEYS = {
+    public static final String[] ACTION_IDS = {
+            "sword", "firework", "ender_pearl", "golden_apple", "mace_q",
+            "spear", "elytra_swap", "mace_c", "wind_charge"
+    };
+    public static final String[] ACTION_LABELS = {
+            "Меч", "Фейерверк", "Эндер-жемчуг", "Золотое яблоко", "Булава (Q)",
+            "Копьё", "Elytra Swap", "Булава (C)", "Заряд ветра"
+    };
+    private static final int[] DEFAULT_KEYS = {
             GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_4,
             GLFW.GLFW_KEY_Q, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_F, GLFW.GLFW_KEY_C,
-            GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT,
-            GLFW.GLFW_KEY_F3, GLFW.GLFW_KEY_F4
+            GLFW.GLFW_KEY_LEFT_ALT
     };
-    private static final boolean[] KEY_DOWN = new boolean[KEYS.length];
-    private static final boolean[] WAS_DOWN = new boolean[KEYS.length];
+    private static final int[] BINDINGS = DEFAULT_KEYS.clone();
+    private static final Set<Integer> DOWN_KEYS = new HashSet<>();
+    private static final Set<Integer> WAS_DOWN = new HashSet<>();
+    private static boolean f3WasDown, f4WasDown;
 
     private FrostHotkeys() {}
 
-    /** Receives physical/touch-emulated key events from Minecraft's input callback. */
-    public static void onKeyEvent(int key, int action) {
-        boolean down = action != GLFW.GLFW_RELEASE;
-        for (int i = 0; i < KEYS.length; i++) {
-            if (KEYS[i] == key) KEY_DOWN[i] = down;
-        }
+    public static int binding(int action) { return BINDINGS[action]; }
+
+    public static void setBinding(int action, int key) {
+        if (action < 0 || action >= BINDINGS.length) return;
+        BINDINGS[action] = key;
+        DOWN_KEYS.remove(key);
+        WAS_DOWN.clear();
+        FrostConfig.save();
     }
 
-    public static boolean isDown(int key) {
-        for (int i = 0; i < KEYS.length; i++) {
-            if (KEYS[i] == key) return KEY_DOWN[i];
+    public static String keyName(int key) {
+        if (key == GLFW.GLFW_KEY_UNKNOWN) return "NONE";
+        if (key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) return Character.toString((char) ('0' + key - GLFW.GLFW_KEY_0));
+        if (key >= GLFW.GLFW_KEY_A && key <= GLFW.GLFW_KEY_Z) return Character.toString((char) ('A' + key - GLFW.GLFW_KEY_A));
+        return switch (key) {
+            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
+            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
+            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-CTRL";
+            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-CTRL";
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
+            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
+            case GLFW.GLFW_KEY_SPACE -> "SPACE";
+            case GLFW.GLFW_KEY_F3 -> "F3";
+            case GLFW.GLFW_KEY_F4 -> "F4";
+            case GLFW.GLFW_KEY_UNKNOWN -> "NONE";
+            default -> "KEY " + key;
+        };
+    }
+
+    public static void loadBindings(int[] values) {
+        if (values == null) return;
+        for (int i = 0; i < Math.min(values.length, BINDINGS.length); i++) {
+            BINDINGS[i] = values[i] >= 0 ? values[i] : DEFAULT_KEYS[i];
         }
+        DOWN_KEYS.clear();
+        WAS_DOWN.clear();
+    }
+
+    public static int[] bindingsCopy() { return BINDINGS.clone(); }
+
+    public static void onKeyEvent(int key, int action) {
+        if (action == GLFW.GLFW_RELEASE) DOWN_KEYS.remove(key);
+        else DOWN_KEYS.add(key);
+    }
+
+    public static boolean isDown(int key) { return DOWN_KEYS.contains(key); }
+
+    public static boolean shouldCancelVanillaKey(int key) {
+        if (key == GLFW.GLFW_KEY_F3 || key == GLFW.GLFW_KEY_F4) return false;
+        for (int bound : BINDINGS) if (bound == key) return true;
         return false;
     }
 
     public static void tick(Minecraft client) {
         if (client == null) return;
-        boolean[] down = KEY_DOWN.clone();
-        boolean altDown = down[8] || down[9];
-        boolean f3f4Down = down[10] && down[11];
-
-        // Do not trigger inventory actions while typing in chat or using a GUI.
         if (client.player == null || client.gameMode == null || client.screen != null) {
-            System.arraycopy(down, 0, WAS_DOWN, 0, KEYS.length);
+            WAS_DOWN.clear();
+            WAS_DOWN.addAll(DOWN_KEYS);
+            f3WasDown = DOWN_KEYS.contains(GLFW.GLFW_KEY_F3);
+            f4WasDown = DOWN_KEYS.contains(GLFW.GLFW_KEY_F4);
             return;
         }
 
-        if (pressed(down, 0)) selectItem(client, 0, FrostHotkeys::isSword, "меч");
-        if (pressed(down, 1)) selectItem(client, 1, stack -> isItem(stack, "firework_rocket"), "фейерверк");
-        if (pressed(down, 2)) selectItem(client, 2, stack -> isItem(stack, "ender_pearl"), "эндер-жемчуг");
-        if (pressed(down, 3)) selectItem(client, 3, stack -> isItem(stack, "golden_apple"), "золотое яблоко");
-        if (pressed(down, 4) || pressed(down, 7)) selectItem(client, 4, stack -> isItem(stack, "mace"), "булава");
-        if (pressed(down, 5)) selectItem(client, 5, FrostHotkeys::isSpear, "копьё");
-        if (pressed(down, 6)) elytraSwap(client);
-        if (altDown && !(WAS_DOWN[8] || WAS_DOWN[9])) {
-            selectItem(client, 6, stack -> isItem(stack, "wind_charge"), "заряд ветра");
+        for (int i = 0; i < BINDINGS.length; i++) {
+            int key = BINDINGS[i];
+            if (key == GLFW.GLFW_KEY_UNKNOWN) continue;
+            boolean down = DOWN_KEYS.contains(key);
+            boolean wasDown = WAS_DOWN.contains(key);
+            if (down && !wasDown) runAction(client, i);
         }
-        if (f3f4Down && !(WAS_DOWN[10] && WAS_DOWN[11])) dropSelectedStack(client);
 
-        System.arraycopy(down, 0, WAS_DOWN, 0, KEYS.length);
+        boolean f3 = DOWN_KEYS.contains(GLFW.GLFW_KEY_F3);
+        boolean f4 = DOWN_KEYS.contains(GLFW.GLFW_KEY_F4);
+        if (f3 && f4 && !(f3WasDown && f4WasDown)) dropSelectedStack(client);
+        f3WasDown = f3;
+        f4WasDown = f4;
+        WAS_DOWN.clear();
+        WAS_DOWN.addAll(DOWN_KEYS);
     }
 
-    private static boolean pressed(boolean[] down, int index) {
-        return down[index] && !WAS_DOWN[index];
+    private static void runAction(Minecraft client, int action) {
+        switch (action) {
+            case 0 -> selectItem(client, 0, FrostHotkeys::isSword, "меч");
+            case 1 -> selectItem(client, 1, stack -> isItem(stack, "firework_rocket"), "фейерверк");
+            case 2 -> selectItem(client, 2, stack -> isItem(stack, "ender_pearl"), "эндер-жемчуг");
+            case 3 -> selectItem(client, 3, stack -> isItem(stack, "golden_apple"), "золотое яблоко");
+            case 4, 7 -> selectItem(client, 4, stack -> isItem(stack, "mace"), "булава");
+            case 5 -> selectItem(client, 5, FrostHotkeys::isSpear, "копьё");
+            case 6 -> elytraSwap(client);
+            case 8 -> selectItem(client, 6, stack -> isItem(stack, "wind_charge"), "заряд ветра");
+            default -> { }
+        }
     }
 
     private static void selectItem(Minecraft client, int targetHotbarSlot,
@@ -84,23 +137,15 @@ public final class FrostHotkeys {
             player.displayClientMessage(Component.literal("FROST: " + itemName + " не найден(а) в инвентаре"), true);
             return;
         }
-
         if (inventoryIndex != targetHotbarSlot) {
             int menuSlot = inventoryIndex < 9 ? 37 + inventoryIndex : inventoryIndex + 1;
-            client.gameMode.handleInventoryMouseClick(
-                    player.containerMenu.containerId,
-                    menuSlot,
-                    targetHotbarSlot,
-                    ClickType.SWAP,
-                    player
-            );
+            client.gameMode.handleInventoryMouseClick(player.containerMenu.containerId,
+                    menuSlot, targetHotbarSlot, ClickType.SWAP, player);
         }
         player.getInventory().setSelectedSlot(targetHotbarSlot);
     }
 
     private static int findInventoryItem(Player player, Predicate<ItemStack> matcher) {
-        // Prefer the requested hotbar destination, then the rest of the hotbar,
-        // then the main inventory. This avoids unnecessary swaps when possible.
         for (int i = 0; i < 36; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty() && matcher.test(stack)) return i;
@@ -108,19 +153,14 @@ public final class FrostHotkeys {
         return -1;
     }
 
-    private static boolean isSword(ItemStack stack) {
-        return itemPath(stack).endsWith("_sword");
-    }
-
+    private static boolean isSword(ItemStack stack) { return itemPath(stack).endsWith("_sword"); }
     private static boolean isSpear(ItemStack stack) {
         String path = itemPath(stack);
         return path.equals("spear") || path.endsWith("_spear");
     }
-
     private static boolean isItem(ItemStack stack, String path) {
         return !stack.isEmpty() && itemPath(stack).equals(path);
     }
-
     private static String itemPath(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
@@ -130,20 +170,15 @@ public final class FrostHotkeys {
         ItemStack equipped = player.getItemBySlot(EquipmentSlot.CHEST);
         boolean wearingElytra = isItem(equipped, "elytra");
         int inventoryIndex = findInventoryItem(player, wearingElytra
-                ? FrostHotkeys::isChestplate
-                : stack -> isItem(stack, "elytra"));
-
+                ? FrostHotkeys::isChestplate : stack -> isItem(stack, "elytra"));
         if (inventoryIndex < 0) {
             player.displayClientMessage(Component.literal(wearingElytra
                     ? "FROST: нагрудник не найден в инвентаре"
                     : "FROST: элитра не найдена в инвентаре"), true);
             return;
         }
-
         int sourceSlot = inventoryIndex < 9 ? 37 + inventoryIndex : inventoryIndex + 1;
         int menuId = player.containerMenu.containerId;
-        // Player inventory menu: chest armor is slot 6. Three pickup clicks
-        // exchange the equipped chest item with the selected inventory item.
         client.gameMode.handleInventoryMouseClick(menuId, sourceSlot, 0, ClickType.PICKUP, player);
         client.gameMode.handleInventoryMouseClick(menuId, 6, 0, ClickType.PICKUP, player);
         client.gameMode.handleInventoryMouseClick(menuId, sourceSlot, 0, ClickType.PICKUP, player);

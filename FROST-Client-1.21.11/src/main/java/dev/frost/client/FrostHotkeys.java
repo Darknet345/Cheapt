@@ -85,7 +85,12 @@ public final class FrostHotkeys {
         else DOWN_KEYS.add(key);
     }
 
-    public static boolean isDown(int key) { return DOWN_KEYS.contains(key); }\n\n    public static boolean isBound(int key) {\n        for (int bound : BINDINGS) if (bound == key) return true;\n        return false;\n    }
+    public static boolean isDown(int key) { return DOWN_KEYS.contains(key); }
+
+    public static boolean isBound(int key) {
+        for (int bound : BINDINGS) if (bound == key) return true;
+        return false;
+    }
 
     public static boolean shouldCancelVanillaKey(int key) {
         if (key == GLFW.GLFW_KEY_F3 || key == GLFW.GLFW_KEY_F4) return false;

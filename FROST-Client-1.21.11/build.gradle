@@ -6,6 +6,7 @@ plugins {
 version = project.mod_version
 
 loom {
+    useLegacyMixinAp = true
     mixin {
         defaultRefmapName = 'frost.refmap.json'
     }

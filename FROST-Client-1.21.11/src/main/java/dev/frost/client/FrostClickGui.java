@@ -288,7 +288,9 @@ public final class FrostClickGui extends Screen {
         if (waitingForBind) {
             if (key != GLFW.GLFW_KEY_ESCAPE) {
                 if (bindingHotkeyIndex >= 0) FrostHotkeys.setBinding(bindingHotkeyIndex, key);
-                else if (bindingModule != null) bindingModule.setKeyCode(key);
+                else if (bindingModule != null && key != GLFW.GLFW_KEY_RIGHT_CONTROL) {
+                    bindingModule.setKeyCode(key);
+                }
             }
             waitingForBind = false;
             bindingModule = null;

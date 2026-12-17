@@ -14,7 +14,7 @@ public final class FrostClickGui extends Screen {
     private int panelX, panelY, panelW, panelH;
     private int dragX, dragY, scroll;
     private boolean dragging, positioned, waitingForBind, searchFocused;
-    private String selectedCategory = "HUD";
+    private String selectedCategory = "VISUALS";
     private String search = "";
     private FrostModules.Module bindingModule;
     private int bindingHotkeyIndex = -1;

@@ -109,7 +109,7 @@ public final class FrostModules {
             for (Player other : client.level.getEntitiesOfClass(Player.class,
                     client.player.getBoundingBox().inflate(64.0),
                     candidate -> candidate != client.player && candidate.isAlive())) {
-                GLOW_STATES.putIfAbsent(other, other.hasGlowingTag());
+                GLOW_STATES.putIfAbsent(other, other.isCurrentlyGlowing());
                 other.setGlowingTag(true);
             }
         } else {

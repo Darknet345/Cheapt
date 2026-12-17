@@ -16,7 +16,8 @@ public final class FrostClickGui extends Screen {
     private boolean dragging, positioned, waitingForBind, searchFocused;
     private String selectedCategory = "HUD";
     private String search = "";
-    private FrostModules.Module bindingModule;\n    private int bindingHotkeyIndex = -1;
+    private FrostModules.Module bindingModule;
+    private int bindingHotkeyIndex = -1;
 
     public FrostClickGui() {
         super(Component.literal("FROST ClickGUI"));
@@ -184,7 +185,7 @@ public final class FrostClickGui extends Screen {
             int tx = panelX + 14;
             int ty = panelY + 48;
             for (String category : FrostModules.CATEGORIES) {
-                int tw = Math.max(48, font.width(category) + 16);
+                int tw = Math.max(38, font.width(categoryLabel(category)) + 12);
                 if (x >= tx && x <= tx + tw && y >= ty && y <= ty + 23) {
                     selectedCategory = category;
                     scroll = 0;
@@ -208,9 +209,9 @@ public final class FrostClickGui extends Screen {
                 int maxRows = Math.max(1, (panelH - 158) / rowH);
                 int start = Math.min(scroll, Math.max(0, FrostHotkeys.ACTION_IDS.length - maxRows));
                 for (int i = start; i < Math.min(FrostHotkeys.ACTION_IDS.length, start + maxRows); i++) {
-                    int y = rowY + (i - start) * rowH;
+                    int rowTop = rowY + (i - start) * rowH;
                     if (x >= panelX + 14 && x <= panelX + panelW - 14
-                            && y >= rowY + (i - start) * rowH && y <= rowY + (i - start) * rowH + 24) {
+                            && y >= rowTop && y <= rowTop + 24) {
                         bindingHotkeyIndex = i;
                         waitingForBind = true;
                         return true;

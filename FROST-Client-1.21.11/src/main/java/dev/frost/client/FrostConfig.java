@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Persistent per-install configuration for module states, binds and HUD scale. */
 public final class FrostConfig {
     private static final Path FILE = Minecraft.getInstance().gameDirectory.toPath()
             .resolve("config").resolve("frost-client.json");
@@ -22,6 +21,15 @@ public final class FrostConfig {
         try {
             JsonObject root = JsonParser.parseString(Files.readString(FILE, StandardCharsets.UTF_8)).getAsJsonObject();
             if (root.has("hudScale")) FrostHud.setScale(root.get("hudScale").getAsFloat());
+
+            JsonElement hotkeysElement = root.get("hotkeys");
+            if (hotkeysElement != null && hotkeysElement.isJsonArray()) {
+                com.google.gson.JsonArray values = hotkeysElement.getAsJsonArray();
+                int[] keys = new int[values.size()];
+                for (int i = 0; i < values.size(); i++) keys[i] = values.get(i).getAsInt();
+                FrostHotkeys.loadBindings(keys);
+            }
+
             JsonElement modulesElement = root.get("modules");
             if (modulesElement == null || !modulesElement.isJsonObject()) return;
             JsonObject modules = modulesElement.getAsJsonObject();
@@ -42,6 +50,10 @@ public final class FrostConfig {
             Files.createDirectories(FILE.getParent());
             JsonObject root = new JsonObject();
             root.addProperty("hudScale", FrostHud.scale());
+            com.google.gson.JsonArray hotkeys = new com.google.gson.JsonArray();
+            for (int key : FrostHotkeys.bindingsCopy()) hotkeys.add(key);
+            root.add("hotkeys", hotkeys);
+
             JsonObject modules = new JsonObject();
             for (FrostModules.Module module : FrostModules.all()) {
                 JsonObject state = new JsonObject();

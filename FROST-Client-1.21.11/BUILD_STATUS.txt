@@ -1,0 +1,42 @@
+FROST Client 1.21.11 — Android/Pojav compatibility update
+
+Project identity:
+- Name: FROST Client
+- Mod ID: frost
+- Minecraft: 1.21.11
+- Fabric Loader: 0.19.2
+- Fabric API: 0.141.1+1.21.11
+- Java: 21
+- Gradle target: 9.2.1
+
+PvP hotkeys:
+- 1 sword -> hotbar slot 1
+- 2 firework rocket -> hotbar slot 2
+- 3 ender pearl -> hotbar slot 3
+- 4 golden apple -> hotbar slot 4
+- Q/C mace -> hotbar slot 5
+- R spear -> hotbar slot 6
+- F Elytra/chestplate swap
+- Alt wind charge -> hotbar slot 7
+- F3+F4 drop one item from selected stack
+
+Android/Pojav-oriented changes:
+- Keyboard shortcuts now consume Minecraft keyboard events instead of polling glfwGetKey each tick.
+- Module binds use the same event-driven input state.
+- ClickGUI continues to use Minecraft GUI callbacks for pointer/touch interaction.
+- No custom JNI, DLL, SO, or JNA native dependency is bundled.
+- Optional JVM argument is documented in POJAV_JVM_ARGS.txt: -Djna.nosys=true.
+
+Validation performed:
+- JSON files parsed successfully.
+- ZIP integrity checked after packaging.
+- Source references and resource paths reviewed.
+- No direct glfwGetKey polling remains in module/hotkey handlers.
+
+Not verified:
+- Gradle build was not run: Gradle is not installed and network DNS is unavailable in this environment.
+- No JAR was produced.
+- No real Android/PojavLauncher device test was possible.
+- Exit codes 1 and -1 are generic launcher/process codes. A full latest.log or crash-report is required to diagnose a remaining failure; a mod alone cannot guarantee fixing launcher, Java runtime, GPU renderer, or other-mod failures.
+
+Note: gradlew/gradlew.bat in this supplied project are lightweight launch scripts that call an installed Gradle; the Gradle wrapper JAR is not included. Install Gradle 9.2.1 or import the project in IntelliJ IDEA with Gradle support.

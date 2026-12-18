@@ -1,0 +1,49 @@
+name: FROST Client Build
+
+on:
+  push:
+    branches: [frost-elytra-swap]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source archive
+        run: |
+          curl --fail --location --retry 3 \
+            https://api.github.com/repos/Darknet345/Cheapt/zipball/frost-elytra-swap \
+            --output frost-source.zip
+          mkdir source
+          unzip -q frost-source.zip -d source
+          PROJECT_DIR="$(find source -type d -name 'FROST-Client-1.21.11' -print -quit)"
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build FROST
+        run: gradle -p "$PROJECT_DIR" clean build --no-daemon
+      - name: Package source and JAR
+        run: |
+          mkdir -p release/FROST-Client-1.21.11/build/libs
+          cp -a "$PROJECT_DIR/." release/FROST-Client-1.21.11/
+          cp "$PROJECT_DIR"/build/libs/*.jar release/FROST-Client-1.21.11/build/libs/
+          cd release
+          zip -qr ../FROST-Client-1.21.11-visual-client.zip FROST-Client-1.21.11
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FROST-Client-1.21.11-visual-client
+          path: FROST-Client-1.21.11-visual-client.zip
+          if-no-files-found: error
+          retention-days: 30

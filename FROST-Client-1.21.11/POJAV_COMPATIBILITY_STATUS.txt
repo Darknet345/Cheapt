@@ -1,0 +1,14 @@
+FROST Client — Pojav compatibility notes
+
+Changes made for Android/Pojav input compatibility:
+- PvP hotkeys are event-driven through KeyboardHandlerMixin instead of glfwGetKey polling.
+- Module binds use the same keyboard event state.
+- ClickGUI uses Minecraft GUI mouse/touch callbacks.
+- No custom native .dll/.so or JNA dependency is bundled by this mod.
+- JVM hint: -Djna.nosys=true (optional; not a universal fix).
+
+Target: Minecraft 1.21.11 / Fabric Loader 0.19.2 / Fabric API 0.141.1+1.21.11 / Java 21.
+
+NOT VERIFIED ON DEVICE: No Android/Pojav device test was possible here.
+NOT VERIFIED BUILD: Gradle is unavailable and outbound DNS is blocked in this environment.
+Exit codes 1 and -1 are generic launcher/process codes. Full latest.log or crash-report is required to identify the actual cause if they persist.

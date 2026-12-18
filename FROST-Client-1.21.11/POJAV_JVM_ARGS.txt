@@ -1,0 +1,6 @@
+FROST Client — дополнительный JVM argument для PojavLauncher
+
+-Djna.nosys=true
+
+Важно: параметр опциональный и не гарантирует исправление Exit Code 1/-1.
+Для Minecraft 1.21.11 выбери Java 21. Если ошибка сохраняется, нужен полный latest.log/crash-report.
